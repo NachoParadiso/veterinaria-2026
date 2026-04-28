@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Electoral — Veterinaria UBA 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090f;
+  --bg2:#111118;
+  --bg3:#1a1a24;
+  --bg4:#22222f;
+  --bg5:#2c2c3e;
+  --border:rgba(255,255,255,.07);
+  --border2:rgba(255,255,255,.12);
+  --text:#eeeef5;
+  --text2:#8888a8;
+  --text3:#4a4a6a;
+  --afv:#38bdf8;
+  --afv-dim:rgba(56,189,248,.13);
+  --afv-border:rgba(56,189,248,.28);
+  --cev:#f43f5e;
+  --cev-dim:rgba(244,63,94,.13);
+  --cev-border:rgba(244,63,94,.28);
+  --tro:#8b5cf6;
+  --tro-dim:rgba(139,92,246,.13);
+  --tro-border:rgba(139,92,246,.28);
+  --gold:#fbbf24;
+  --green:#34d399;
+  --green-dim:rgba(52,211,153,.12);
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+.shell{max-width:1000px;margin:0 auto;padding:32px 24px 60px}
+
+/* TOP */
+.topbar{margin-bottom:28px;padding-bottom:20px;border-bottom:0.5px solid var(--border2)}
+.tb-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.tb-badge{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--afv);background:var(--afv-dim);border:0.5px solid var(--afv-border);border-radius:20px;padding:3px 12px;margin-bottom:10px}
+.tb-dot{width:6px;height:6px;border-radius:50%}
+.topbar-title{font-size:22px;font-weight:600;color:var(--text);letter-spacing:-.02em}
+.topbar-sub{font-size:12px;color:var(--text2);margin-top:4px}
+.tb-right{text-align:right;flex-shrink:0}
+.tb-total{font-size:28px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace;letter-spacing:-.02em}
+.tb-tot-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+/* NAV */
+.nav{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:28px;background:var(--bg2);border:0.5px solid var(--border);border-radius:12px;padding:5px}
+.nb{background:transparent;border:none;padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);border-radius:8px;font-family:inherit;transition:all .15s;white-space:nowrap}
+.nb:hover{background:var(--bg3);color:var(--text)}
+.nb.on{background:var(--bg3);color:var(--text);border:0.5px solid var(--border2)}
+
+/* PAGES */
+.page{display:none}.page.on{display:block}
+
+/* KPIS */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.kpi{background:var(--bg2);border:0.5px solid var(--border);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px 2px 0 0}
+.kpi.afv::after{background:var(--afv)}.kpi.cev::after{background:var(--cev)}.kpi.tro::after{background:var(--tro)}
+.kpi.gr::after{background:var(--green)}.kpi.go::after{background:var(--gold)}
+.kl{font-size:10px;color:var(--text2);margin-bottom:5px;letter-spacing:.05em;text-transform:uppercase;font-weight:600}
+.kv{font-size:22px;font-weight:600;color:var(--text);line-height:1.1;font-family:'DM Mono',monospace}
+.ks{font-size:10px;color:var(--text3);margin-top:4px}
+
+/* SEC */
+.sec{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin:28px 0 12px}
+
+/* CARDS */
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card:last-child{margin-bottom:0}
+.ct{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:12px;letter-spacing:.04em;text-transform:uppercase}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+
+/* LEGEND */
+.leg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}
+.li{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
+.ld{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* CW */
+.cw{position:relative;width:100%}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.tbl th{font-weight:600;font-size:10px;color:var(--text3);padding:6px 8px;border-bottom:0.5px solid var(--border2);text-align:left;letter-spacing:.05em;text-transform:uppercase}
+.tbl td{padding:8px 8px;border-bottom:0.5px solid var(--border);color:var(--text);font-size:12px}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .ft td{background:var(--bg3);font-weight:600}
+.tbl .r{text-align:right}
+.dp{color:var(--afv);font-weight:600}
+.dr{color:var(--cev);font-weight:600}
+.dv{color:var(--tro);font-weight:600}
+.dg{color:var(--green);font-weight:600}
+
+/* TAGS */
+.tag{display:inline-block;font-size:10px;padding:2px 9px;border-radius:20px;font-weight:600;letter-spacing:.02em}
+.ta{background:var(--afv-dim);color:var(--afv);border:0.5px solid var(--afv-border)}
+.tc{background:var(--cev-dim);color:var(--cev);border:0.5px solid var(--cev-border)}
+.tt{background:var(--tro-dim);color:var(--tro);border:0.5px solid var(--tro-border)}
+.tg{background:var(--green-dim);color:var(--green);border:0.5px solid rgba(52,211,153,.3)}
+
+/* BIG RESULT CARDS */
+.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.res-card{border-radius:14px;padding:20px 20px 18px;border:0.5px solid}
+.res-card.afv{background:var(--afv-dim);border-color:var(--afv-border)}
+.res-card.cev{background:var(--cev-dim);border-color:var(--cev-border)}
+.res-card.tro{background:var(--tro-dim);border-color:var(--tro-border)}
+.res-lbl{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.res-card.afv .res-lbl{color:var(--afv)}.res-card.cev .res-lbl{color:var(--cev)}.res-card.tro .res-lbl{color:var(--tro)}
+.res-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px}
+.res-pct{font-size:36px;font-weight:600;line-height:1;font-family:'DM Mono',monospace}
+.res-card.afv .res-pct{color:var(--afv)}.res-card.cev .res-pct{color:var(--cev)}.res-card.tro .res-pct{color:var(--tro)}
+.res-votos{font-size:12px;margin-top:6px}
+.res-card.afv .res-votos{color:var(--afv)}.res-card.cev .res-votos{color:var(--cev)}.res-card.tro .res-votos{color:var(--tro)}
+.res-bar{height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-top:12px}
+.res-fill{height:100%;border-radius:3px}
+
+/* INSIGHT ROWS */
+.irow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:0.5px solid var(--border);font-size:12px;line-height:1.6;color:var(--text2)}
+.irow:last-child{border-bottom:none}
+.idot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px}
+
+/* ALERT / SUCCESS */
+.alert{background:rgba(248,113,113,.08);border-left:2px solid #f87171;padding:12px 16px;font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.6;border-radius:0 8px 8px 0}
+.success{background:var(--green-dim);border-left:2px solid var(--green);padding:12px 16px;font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.6;border-radius:0 8px 8px 0}
+.info{background:var(--afv-dim);border-left:2px solid var(--afv);padding:12px 16px;font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.6;border-radius:0 8px 8px 0}
+
+/* NOTAS */
+textarea{width:100%;min-height:160px;resize:vertical;background:var(--bg2);border:0.5px solid var(--border2);border-radius:10px;padding:14px;font-size:13px;font-family:inherit;color:var(--text);line-height:1.6}
+textarea:focus{outline:none;border-color:var(--afv);box-shadow:0 0 0 3px var(--afv-dim)}
+textarea::placeholder{color:var(--text3)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{font-size:11px;padding:4px 12px;border-radius:20px;border:0.5px solid var(--border2);cursor:pointer;color:var(--text2);background:var(--bg2);font-family:inherit;transition:all .12s}
+.chip:hover{background:var(--bg3);color:var(--text)}
+.nbtn{font-size:12px;padding:6px 16px;cursor:pointer;border:0.5px solid var(--border2);border-radius:8px;background:var(--bg3);color:var(--text2);font-family:inherit;transition:all .12s}
+.nbtn:hover{background:var(--bg4);color:var(--text)}
+.nota-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.nota-hl{font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.abtn{display:block;width:100%;text-align:left;padding:11px 16px;font-size:12px;cursor:pointer;border:0.5px solid var(--border);border-radius:10px;background:var(--bg2);color:var(--text2);font-family:inherit;margin-bottom:8px;transition:all .12s}
+.abtn:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.saved-note{margin-bottom:12px;border-left:2px solid var(--afv);padding-left:14px}
+.saved-ts{font-size:10px;color:var(--text3);margin-bottom:3px}
+.saved-txt{font-size:13px;color:var(--text);line-height:1.6}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <div class="tb-row">
+    <div>
+      <div class="tb-badge"><span class="tb-dot" style="background:var(--afv)"></span>AFV — Lista 14 · Veterinaria UBA</div>
+      <div class="topbar-title">Análisis forense — Veterinaria 2026</div>
+      <div class="topbar-sub">Elecciones Claustro de Estudiantes · 20–24 de abril · datos 100% oficiales</div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-total">3.737</div>
+      <div class="tb-tot-lbl">votos emitidos</div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nb on" onclick="gp('general',this)">Resumen general</button>
+  <button class="nb" onclick="gp('diario',this)">Por día</button>
+  <button class="nb" onclick="gp('mesas',this)">Por mesa</button>
+  <button class="nb" onclick="gp('cbc',this)">CBC vs carreras</button>
+  <button class="nb" onclick="gp('forense',this)">Forense</button>
+  <button class="nb" onclick="gp('notas',this)">Notas</button>
+</div>
+
+<!-- GENERAL -->
+<div id="p-general" class="page on">
+  <div class="result-grid">
+    <div class="res-card afv">
+      <div class="res-lbl">🏆 1er lugar</div>
+      <div class="res-name">Lista 14 — AFV</div>
+      <div class="res-pct">47,2%</div>
+      <div class="res-votos">1.753 votos</div>
+      <div class="res-bar"><div class="res-fill" style="background:var(--afv);width:47.2%"></div></div>
+    </div>
+    <div class="res-card cev">
+      <div class="res-lbl">2do lugar</div>
+      <div class="res-name">Lista 10 — CEV</div>
+      <div class="res-pct">36,2%</div>
+      <div class="res-votos">1.346 votos</div>
+      <div class="res-bar"><div class="res-fill" style="background:var(--cev);width:36.2%"></div></div>
+    </div>
+    <div class="res-card tro">
+      <div class="res-lbl">3er lugar</div>
+      <div class="res-name">Lista 1 — La Tropilla</div>
+      <div class="res-pct">15,7%</div>
+      <div class="res-votos">583 votos</div>
+      <div class="res-bar"><div class="res-fill" style="background:var(--tro);width:15.7%"></div></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi afv"><div class="kl">AFV — ventaja sobre CEV</div><div class="kv">+407</div><div class="ks">+11,0 puntos porcentuales</div></div>
+    <div class="kpi gr"><div class="kl">Total emitido</div><div class="kv">3.737</div><div class="ks">3.716 válidos · 21 nulos</div></div>
+    <div class="kpi go"><div class="kl">Padrón carreras</div><div class="kv">4.347</div><div class="ks">Total Padrón CBC: 589</div></div>
+    <div class="kpi afv"><div class="kl">Participación</div><div class="kv">75,3%</div><div class="ks">sobre padrón total ~4.936</div></div>
+  </div>
+
+  <div class="sec">Resultado final — distribución de votos válidos</div>
+  <div class="leg">
+    <span class="li"><span class="ld" style="background:var(--afv)"></span>Lista 14 — AFV</span>
+    <span class="li"><span class="ld" style="background:var(--cev)"></span>Lista 10 — CEV</span>
+    <span class="li"><span class="ld" style="background:var(--tro)"></span>Lista 1 — La Tropilla</span>
+  </div>
+  <div class="cw" style="height:260px;margin-bottom:24px"><canvas id="c-res"></canvas></div>
+
+  <div class="sec">Insights clave</div>
+  <div class="card">
+    <div class="irow"><div class="idot" style="background:var(--afv)"></div><div>AFV ganó con 47,2% — casi la mitad de los votos válidos — una victoria sólida que supera por más de 11pp a la segunda lista.</div></div>
+    <div class="irow"><div class="idot" style="background:var(--cev)"></div><div>CEV (L10) fue competitiva con 36,2% pero sin capacidad de revertir en ningún día de la semana.</div></div>
+    <div class="irow"><div class="idot" style="background:var(--tro)"></div><div>La Tropilla (L1) sumó 15,7% — un tercio de los votos que logró AFV. Sin presencia diferencial en ningún segmento.</div></div>
+    <div class="irow"><div class="idot" style="background:var(--green)"></div><div>La participación fue muy alta: 3.737 votos sobre un padrón estimado de ~4.936, superando el 75%.</div></div>
+  </div>
+</div>
+
+<!-- DIARIO -->
+<div id="p-diario" class="page">
+  <div class="kpis">
+    <div class="kpi afv"><div class="kl">Lunes</div><div class="kv">747</div><div class="ks">AFV 344 · CEV 261 · Trop 142</div></div>
+    <div class="kpi afv"><div class="kl">Martes</div><div class="kv">858</div><div class="ks">AFV 418 · CEV 319 · Trop 121</div></div>
+    <div class="kpi afv"><div class="kl">Miércoles</div><div class="kv">816</div><div class="ks">AFV 414 · CEV 310 · Trop 92</div></div>
+    <div class="kpi afv"><div class="kl">Jueves</div><div class="kv">814</div><div class="ks">AFV 373 · CEV 307 · Trop 134</div></div>
+  </div>
+
+  <div class="sec">Votos por lista por día — apilado</div>
+  <div class="leg">
+    <span class="li"><span class="ld" style="background:var(--afv)"></span>L14 AFV</span>
+    <span class="li"><span class="ld" style="background:var(--cev)"></span>L10 CEV</span>
+    <span class="li"><span class="ld" style="background:var(--tro)"></span>L1 La Tropilla</span>
+  </div>
+  <div class="cw" style="height:280px;margin-bottom:24px"><canvas id="c-dia"></canvas></div>
+
+  <div class="sec">Evolución % diario — las 3 listas</div>
+  <div class="cw" style="height:240px;margin-bottom:24px"><canvas id="c-pct"></canvas></div>
+
+  <div class="sec">Tabla de resultados oficiales por día</div>
+  <div class="card" style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr><th>Lista</th><th class="r">Lunes</th><th class="r">Martes</th><th class="r">Miérc.</th><th class="r">Jueves</th><th class="r">Viernes</th><th class="r">Total</th><th class="r">%</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag ta">L14 AFV</span></td><td class="r">344</td><td class="r">418</td><td class="r">414</td><td class="r">373</td><td class="r">204</td><td class="r">1.753</td><td class="r dp">47,2%</td></tr>
+        <tr><td><span class="tag tc">L10 CEV</span></td><td class="r">261</td><td class="r">319</td><td class="r">310</td><td class="r">307</td><td class="r">149</td><td class="r">1.346</td><td class="r dr">36,2%</td></tr>
+        <tr><td><span class="tag tt">L1 Tropilla</span></td><td class="r">142</td><td class="r">121</td><td class="r">92</td><td class="r">134</td><td class="r">94</td><td class="r">583</td><td class="r dv">15,7%</td></tr>
+        <tr><td>Blancos</td><td class="r">5</td><td class="r">9</td><td class="r">3</td><td class="r">1</td><td class="r">3</td><td class="r">21</td><td class="r">0,6%</td></tr>
+        <tr><td>Nulos</td><td class="r">—</td><td class="r">6</td><td class="r">2</td><td class="r">1</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>
+        <tr class="ft"><td>Total emitido</td><td class="r">747</td><td class="r">858</td><td class="r">816</td><td class="r">814</td><td class="r">502</td><td class="r">3.737</td><td class="r">100%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec" style="margin-top:24px">Ventaja AFV sobre CEV por día (votos)</div>
+  <div class="cw" style="height:200px"><canvas id="c-ventaja"></canvas></div>
+</div>
+
+<!-- MESAS -->
+<div id="p-mesas" class="page">
+  <div class="kpis">
+    <div class="kpi afv"><div class="kl">Mesa I — AFV total</div><div class="kv">518</div><div class="ks">vs CEV 386 · Trop 154</div></div>
+    <div class="kpi afv"><div class="kl">Mesa II — AFV total</div><div class="kv">449</div><div class="ks">vs CEV 380 · Trop 163</div></div>
+    <div class="kpi afv"><div class="kl">Mesa III — AFV total</div><div class="kv">299</div><div class="ks">vs CEV 219 · Trop 154</div></div>
+    <div class="kpi tro"><div class="kl">Mesa CBC — AFV total</div><div class="kv">62</div><div class="ks">vs CEV 62 · Trop 25</div></div>
+  </div>
+
+  <div class="sec">Votos AFV por mesa — comparativa con CEV y Tropilla</div>
+  <div class="leg">
+    <span class="li"><span class="ld" style="background:var(--afv)"></span>L14 AFV</span>
+    <span class="li"><span class="ld" style="background:var(--cev)"></span>L10 CEV</span>
+    <span class="li"><span class="ld" style="background:var(--tro)"></span>L1 Tropilla</span>
+  </div>
+  <div class="cw" style="height:260px;margin-bottom:24px"><canvas id="c-mesas"></canvas></div>
+
+  <div class="sec">Distribución % por mesa — todas las listas</div>
+  <div class="cw" style="height:260px;margin-bottom:24px"><canvas id="c-mesapct"></canvas></div>
+
+  <div class="sec">Tabla detalle por mesa — total semana</div>
+  <div class="card" style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr><th>Mesa</th><th class="r">L14 AFV</th><th class="r">L10 CEV</th><th class="r">L1 Tropilla</th><th class="r">Total mesa</th><th class="r">% AFV</th><th class="r">% CEV</th><th class="r">% Trop</th></tr></thead>
+      <tbody>
+        <tr><td>Mesa I</td><td class="r dp">518</td><td class="r dr">386</td><td class="r dv">154</td><td class="r">1.058</td><td class="r dp">48,9%</td><td class="r">36,5%</td><td class="r">14,6%</td></tr>
+        <tr><td>Mesa II</td><td class="r dp">449</td><td class="r dr">380</td><td class="r dv">163</td><td class="r">992</td><td class="r dp">45,3%</td><td class="r">38,3%</td><td class="r">16,4%</td></tr>
+        <tr><td>Mesa III</td><td class="r dp">299</td><td class="r dr">219</td><td class="r dv">154</td><td class="r">672</td><td class="r dp">44,5%</td><td class="r">32,6%</td><td class="r">22,9%</td></tr>
+        <tr><td>Mesa CBC</td><td class="r dp">62</td><td class="r dr">62</td><td class="r dv">25</td><td class="r">149</td><td class="r">41,6%</td><td class="r dr">41,6%</td><td class="r">16,8%</td></tr>
+        <tr class="ft"><td>Total</td><td class="r dp">1.328</td><td class="r dr">1.047</td><td class="r dv">496</td><td class="r">3.716*</td><td class="r dp">47,2%</td><td class="r">36,2%</td><td class="r">15,7%</td></tr>
+      </tbody>
+    </table>
+    <div style="font-size:10px;color:var(--text3);margin-top:8px">* Diferencia con total emitido se debe a distribución estimada de blancos/nulos por mesa.</div>
+  </div>
+</div>
+
+<!-- CBC -->
+<div id="p-cbc" class="page">
+  <div class="kpis">
+    <div class="kpi afv"><div class="kl">AFV en CBC</div><div class="kv">62</div><div class="ks">41,6% del CBC — empate técnico</div></div>
+    <div class="kpi cev"><div class="kl">CEV en CBC</div><div class="kv">62</div><div class="ks">41,6% del CBC — empate técnico</div></div>
+    <div class="kpi afv"><div class="kl">AFV en carreras</div><div class="kv">1.691</div><div class="ks">47,6% de las mesas de carrera</div></div>
+    <div class="kpi cev"><div class="kl">CEV en carreras</div><div class="kv">1.284</div><div class="ks">36,2% de las mesas de carrera</div></div>
+  </div>
+
+  <div class="info">El CBC es el único segmento donde AFV y CEV empatan exactamente (62 votos cada una). Las carreras son donde AFV consolida su ventaja.</div>
+
+  <div class="sec">CBC vs carreras — votos por lista</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Mesa CBC — distribución</div>
+      <div class="leg">
+        <span class="li"><span class="ld" style="background:var(--afv)"></span>AFV — 62</span>
+        <span class="li"><span class="ld" style="background:var(--cev)"></span>CEV — 62</span>
+        <span class="li"><span class="ld" style="background:var(--tro)"></span>Tropilla — 25</span>
+      </div>
+      <div class="cw" style="height:200px"><canvas id="c-cbcpie"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Carreras (Mesas I+II+III) — distribución</div>
+      <div class="leg">
+        <span class="li"><span class="ld" style="background:var(--afv)"></span>AFV — 1.691</span>
+        <span class="li"><span class="ld" style="background:var(--cev)"></span>CEV — 1.284</span>
+        <span class="li"><span class="ld" style="background:var(--tro)"></span>Tropilla — 471</span>
+      </div>
+      <div class="cw" style="height:200px"><canvas id="c-carpie"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sec">% por lista — CBC vs carreras comparado</div>
+  <div class="cw" style="height:220px;margin-bottom:24px"><canvas id="c-cbccar"></canvas></div>
+
+  <div class="sec">Tabla resumen CBC vs carreras</div>
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th>Segmento</th><th class="r">L14 AFV</th><th class="r">L10 CEV</th><th class="r">L1 Tropilla</th><th class="r">Total</th><th class="r">% AFV</th><th class="r">% CEV</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag tg">CBC</span></td><td class="r dp">62</td><td class="r dr">62</td><td class="r dv">25</td><td class="r">149</td><td class="r">41,6%</td><td class="r">41,6%</td></tr>
+        <tr><td><span class="tag ta">Carreras (I+II+III)</span></td><td class="r dp">1.691</td><td class="r dr">1.284</td><td class="r dv">471</td><td class="r">3.446*</td><td class="r dp">49,1%</td><td class="r dr">37,3%</td></tr>
+        <tr class="ft"><td>Total general</td><td class="r dp">1.753</td><td class="r dr">1.346</td><td class="r dv">496</td><td class="r">3.595*</td><td class="r dp">47,2%</td><td class="r dr">36,2%</td></tr>
+      </tbody>
+    </table>
+    <div style="font-size:10px;color:var(--text3);margin-top:8px">* Sin blancos/nulos distribuidos por mesa.</div>
+  </div>
+
+  <div class="sec" style="margin-top:24px">Conclusión del segmento CBC</div>
+  <div class="card">
+    <div class="irow"><div class="idot" style="background:var(--afv)"></div><div>El CBC es el único lugar donde CEV empata a AFV (62 vs 62). En todas las mesas de carrera AFV gana claramente.</div></div>
+    <div class="irow"><div class="idot" style="background:var(--cev)"></div><div>CEV tiene su base más fuerte en el CBC y en Mesa II (38,3%) — son los segmentos donde más acorta diferencias.</div></div>
+    <div class="irow"><div class="idot" style="background:var(--tro)"></div><div>La Tropilla tiene su mejor rendimiento relativo en Mesa III (22,9%) — casi el doble que en el resto.</div></div>
+    <div class="irow"><div class="idot" style="background:var(--gold)"></div><div>Para la próxima elección: el CBC es el segmento a trabajar — AFV tiene margen de mejora donde ahora empata con CEV.</div></div>
+  </div>
+</div>
+
+<!-- FORENSE -->
+<div id="p-forense" class="page">
+  <div class="sec">Hallazgos críticos</div>
+  <div class="success">AFV ganó los 5 días sin excepción con porcentajes entre 40,6% (viernes) y 50,9% (martes). Victoria contundente y consistente.</div>
+  <div class="success">La ventaja promedio sobre CEV fue de +407 votos totales — nunca hubo un día en riesgo.</div>
+  <div class="alert">En el CBC, AFV y CEV empataron exactamente con 62 votos cada una (41,6%). Es el único segmento sin ventaja clara para AFV.</div>
+
+  <div class="sec">Evolución diaria acumulada — todas las listas</div>
+  <div class="leg">
+    <span class="li"><span class="ld" style="background:var(--afv)"></span>L14 AFV</span>
+    <span class="li"><span class="ld" style="background:var(--cev)"></span>L10 CEV</span>
+    <span class="li"><span class="ld" style="background:var(--tro)"></span>L1 Tropilla</span>
+  </div>
+  <div class="cw" style="height:250px;margin-bottom:24px"><canvas id="c-acum"></canvas></div>
+
+  <div class="sec">Análisis comparativo por fuente de votos</div>
+  <div class="card" style="margin-bottom:16px">
+    <table class="tbl">
+      <thead><tr><th>Segmento</th><th class="r">AFV votos</th><th class="r">% AFV</th><th class="r">CEV votos</th><th class="r">% CEV</th><th class="r">Ventaja AFV</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag ta">Mesa I</span></td><td class="r dp">518</td><td class="r dp">48,9%</td><td class="r dr">386</td><td class="r dr">36,5%</td><td class="r dg">+132</td></tr>
+        <tr><td><span class="tag ta">Mesa II</span></td><td class="r dp">449</td><td class="r dp">45,3%</td><td class="r dr">380</td><td class="r dr">38,3%</td><td class="r dg">+69</td></tr>
+        <tr><td><span class="tag ta">Mesa III</span></td><td class="r dp">299</td><td class="r dp">44,5%</td><td class="r dr">219</td><td class="r dr">32,6%</td><td class="r dg">+80</td></tr>
+        <tr><td><span class="tag tg">CBC</span></td><td class="r dp">62</td><td class="r">41,6%</td><td class="r dr">62</td><td class="r dr">41,6%</td><td class="r" style="color:var(--text3)">= 0</td></tr>
+        <tr class="ft"><td>Total</td><td class="r dp">1.753</td><td class="r dp">47,2%</td><td class="r dr">1.346</td><td class="r dr">36,2%</td><td class="r dg">+407</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec">Conclusiones para la próxima elección</div>
+  <div class="card">
+    <div class="irow"><div class="idot" style="background:var(--afv)"></div><div>AFV tiene una base sólida en todas las mesas de carrera — Mesa I es la más fuerte (48,9%). Mantener presencia ahí es prioritario.</div></div>
+    <div class="irow"><div class="idot" style="background:var(--cev)"></div><div>CEV acorta diferencias en Mesa II y el CBC. Viernes fue su mejor día relativo — sugiere capacidad de movilización tardía.</div></div>
+    <div class="irow"><div class="idot" style="background:var(--tro)"></div><div>La Tropilla concentra rendimiento en Mesa III. Si CEV y AFV compiten por ese votante, Mesa III es el campo de disputa.</div></div>
+    <div class="irow"><div class="idot" style="background:var(--gold)"></div><div>El CBC es la asignatura pendiente: revertir el empate ahí con CEV y convertirlo en ventaja puede ampliar el margen total.</div></div>
+    <div class="irow"><div class="idot" style="background:var(--green)"></div><div>Martes y Miércoles fueron los días de mayor participación y los mejores en % para AFV. Concentrar campaña en esa franja de la semana.</div></div>
+  </div>
+</div>
+
+<!-- NOTAS -->
+<div id="p-notas" class="page">
+  <div class="sec">Nueva nota</div>
+  <div class="chips">
+    <button class="chip" onclick="ins('AFV L14: ')">AFV L14</button>
+    <button class="chip" onclick="ins('CEV L10: ')">CEV L10</button>
+    <button class="chip" onclick="ins('Tropilla L1: ')">Tropilla L1</button>
+    <button class="chip" onclick="ins('Mesa I: ')">Mesa I</button>
+    <button class="chip" onclick="ins('Mesa II: ')">Mesa II</button>
+    <button class="chip" onclick="ins('Mesa III: ')">Mesa III</button>
+    <button class="chip" onclick="ins('CBC: ')">CBC</button>
+    <button class="chip" onclick="ins('Lunes — ')">Lu</button>
+    <button class="chip" onclick="ins('Martes — ')">Ma</button>
+    <button class="chip" onclick="ins('Miércoles — ')">Mi</button>
+    <button class="chip" onclick="ins('Jueves — ')">Ju</button>
+    <button class="chip" onclick="ins('Viernes — ')">Vi</button>
+    <button class="chip" onclick="ins('IMPORTANTE: ')">Importante</button>
+    <button class="chip" onclick="ins('Para próxima elección: ')">Próxima elec.</button>
+    <button class="chip" onclick="ins('Fortaleza: ')">Fortaleza</button>
+    <button class="chip" onclick="ins('Debilidad: ')">Debilidad</button>
+  </div>
+  <div class="nota-hdr">
+    <span class="nota-hl">Escribí tu análisis</span>
+    <button class="nbtn" onclick="saveNote()">Guardar nota</button>
+  </div>
+  <textarea id="nota-input" placeholder="Notas, observaciones, estrategia para la agrupación..."></textarea>
+  <div class="sec" style="margin-top:24px">Notas guardadas</div>
+  <div id="notas-saved"><div style="font-size:12px;color:var(--text3);padding:8px 0">Sin notas todavía.</div></div>
+</div>
+
+</div><!-- shell -->
+
+<script>
+const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes'];
+const AFV=[344,418,414,373,204];
+const CEV=[261,319,310,307,149];
+const TRO=[142,121,92,134,94];
+const TOT=[747,858,816,814,502];
+const MESAS=['Mesa I','Mesa II','Mesa III','Mesa CBC'];
+const AFV_M=[518,449,299,62];
+const CEV_M=[386,380,219,62];
+const TRO_M=[154,163,154,25];
+
+const GRID='rgba(255,255,255,.05)';
+const TICK={color:'#4a4a6a',font:{size:11,family:'DM Sans, system-ui, sans-serif'}};
+const cum=arr=>{let s=0;return arr.map(v=>{s+=v;return s;});};
+
+const base=(st,yfmt)=>({
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false}},
+  scales:{
+    x:{stacked:!!st,grid:{color:GRID},ticks:{...TICK,autoSkip:false}},
+    y:{stacked:!!st,grid:{color:GRID},ticks:{...TICK,callback:yfmt||(v=>v)}}
+  }
+});
+
+const CH={};
+function mk(id,type,data,opts){
+  if(CH[id])CH[id].destroy();
+  const el=document.getElementById(id);if(!el)return;
+  CH[id]=new Chart(el,{type,data,options:opts});
+}
+
+function build(){
+  const pg=document.querySelector('.page.on');if(!pg)return;
+  const pid=pg.id;
+
+  if(pid==='p-general'){
+    mk('c-res','bar',{
+      labels:['L14 AFV','L10 CEV','L1 La Tropilla'],
+      datasets:[{data:[47.17,36.22,15.69],backgroundColor:['#38bdf8','#f43f5e','#8b5cf6'],borderRadius:6,barThickness:80}]
+    },{...base(false,v=>v+'%'),plugins:{legend:{display:false}}});
+  }
+
+  if(pid==='p-diario'){
+    mk('c-dia','bar',{labels:DIAS,datasets:[
+      {label:'AFV',data:AFV,backgroundColor:'#38bdf8',borderRadius:3},
+      {label:'CEV',data:CEV,backgroundColor:'#f43f5e',borderRadius:3},
+      {label:'Tropilla',data:TRO,backgroundColor:'#8b5cf6',borderRadius:3},
+    ]},base(true));
+
+    mk('c-pct','line',{labels:DIAS,datasets:[
+      {label:'AFV',data:AFV.map((v,i)=>+((v/TOT[i])*100).toFixed(1)),borderColor:'#38bdf8',backgroundColor:'rgba(56,189,248,.1)',fill:true,tension:.35,pointRadius:5,pointBackgroundColor:'#38bdf8'},
+      {label:'CEV',data:CEV.map((v,i)=>+((v/TOT[i])*100).toFixed(1)),borderColor:'#f43f5e',backgroundColor:'rgba(244,63,94,.08)',fill:true,tension:.35,pointRadius:5,pointBackgroundColor:'#f43f5e'},
+      {label:'Tropilla',data:TRO.map((v,i)=>+((v/TOT[i])*100).toFixed(1)),borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,.07)',fill:true,tension:.35,pointRadius:5,pointBackgroundColor:'#8b5cf6'},
+    ]},{...base(false,v=>v+'%'),scales:{x:{grid:{color:GRID},ticks:{...TICK,autoSkip:false}},y:{min:0,max:60,grid:{color:GRID},ticks:{...TICK,callback:v=>v+'%'}}}});
+
+    const ventaja=AFV.map((v,i)=>v-CEV[i]);
+    mk('c-ventaja','bar',{labels:DIAS,datasets:[
+      {label:'Ventaja AFV',data:ventaja,backgroundColor:ventaja.map(()=>'rgba(56,189,248,.7)'),borderRadius:4}
+    ]},{...base(false),plugins:{legend:{display:false}},scales:{x:{grid:{color:GRID},ticks:TICK},y:{grid:{color:GRID},ticks:TICK}}});
+  }
+
+  if(pid==='p-mesas'){
+    mk('c-mesas','bar',{labels:MESAS,datasets:[
+      {label:'AFV',data:AFV_M,backgroundColor:'#38bdf8',borderRadius:4},
+      {label:'CEV',data:CEV_M,backgroundColor:'#f43f5e',borderRadius:4},
+      {label:'Tropilla',data:TRO_M,backgroundColor:'#8b5cf6',borderRadius:4},
+    ]},base(false));
+
+    const totM=MESAS.map((_,i)=>AFV_M[i]+CEV_M[i]+TRO_M[i]);
+    mk('c-mesapct','bar',{labels:MESAS,datasets:[
+      {label:'AFV',data:AFV_M.map((v,i)=>+((v/totM[i])*100).toFixed(1)),backgroundColor:'#38bdf8',borderRadius:4},
+      {label:'CEV',data:CEV_M.map((v,i)=>+((v/totM[i])*100).toFixed(1)),backgroundColor:'#f43f5e',borderRadius:4},
+      {label:'Tropilla',data:TRO_M.map((v,i)=>+((v/totM[i])*100).toFixed(1)),backgroundColor:'#8b5cf6',borderRadius:4},
+    ]},{...base(true,v=>v+'%'),scales:{x:{stacked:true,grid:{color:GRID},ticks:{...TICK,autoSkip:false}},y:{stacked:true,max:100,grid:{color:GRID},ticks:{...TICK,callback:v=>v+'%'}}}});
+  }
+
+  if(pid==='p-cbc'){
+    mk('c-cbcpie','doughnut',{
+      labels:['AFV','CEV','Tropilla'],
+      datasets:[{data:[62,62,25],backgroundColor:['#38bdf8','#f43f5e','#8b5cf6'],borderWidth:0,hoverOffset:6}]
+    },{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:false}}});
+
+    mk('c-carpie','doughnut',{
+      labels:['AFV','CEV','Tropilla'],
+      datasets:[{data:[1691,1284,471],backgroundColor:['#38bdf8','#f43f5e','#8b5cf6'],borderWidth:0,hoverOffset:6}]
+    },{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:false}}});
+
+    mk('c-cbccar','bar',{
+      labels:['CBC','Carreras (I+II+III)'],
+      datasets:[
+        {label:'AFV', data:[41.6,49.1],backgroundColor:'#38bdf8',borderRadius:5},
+        {label:'CEV', data:[41.6,37.3],backgroundColor:'#f43f5e',borderRadius:5},
+        {label:'Tropilla',data:[16.8,13.7],backgroundColor:'#8b5cf6',borderRadius:5},
+      ]
+    },{...base(false,v=>v+'%'),scales:{x:{grid:{color:GRID},ticks:TICK},y:{min:0,max:60,grid:{color:GRID},ticks:{...TICK,callback:v=>v+'%'}}}});
+  }
+
+  if(pid==='p-forense'){
+    mk('c-acum','line',{labels:DIAS,datasets:[
+      {label:'AFV',data:cum(AFV),borderColor:'#38bdf8',backgroundColor:'rgba(56,189,248,.1)',fill:true,tension:.3,pointRadius:5,pointBackgroundColor:'#38bdf8'},
+      {label:'CEV',data:cum(CEV),borderColor:'#f43f5e',backgroundColor:'rgba(244,63,94,.08)',fill:true,tension:.3,pointRadius:5,pointBackgroundColor:'#f43f5e'},
+      {label:'Tropilla',data:cum(TRO),borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,.07)',fill:true,tension:.3,pointRadius:5,pointBackgroundColor:'#8b5cf6'},
+    ]},base(false));
+  }
+}
+
+function gp(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  btn.classList.add('on');
+  setTimeout(build,60);
+}
+setTimeout(build,200);
+
+const notas=[];
+function saveNote(){
+  const val=document.getElementById('nota-input').value.trim();
+  if(!val)return;
+  const now=new Date();
+  const ts=now.toLocaleDateString('es-AR')+' '+now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+  notas.unshift({txt:val,ts});
+  document.getElementById('nota-input').value='';
+  renderNotas();
+}
+function renderNotas(){
+  const el=document.getElementById('notas-saved');
+  if(!notas.length){el.innerHTML='<div style="font-size:12px;color:var(--text3);padding:8px 0">Sin notas todavía.</div>';return;}
+  el.innerHTML=notas.map(n=>`<div class="saved-note"><div class="saved-ts">${n.ts}</div><div class="saved-txt">${n.txt.replace(/\n/g,'<br>')}</div></div>`).join('');
+}
+function ins(txt){
+  const ta=document.getElementById('nota-input');
+  const pos=ta.selectionStart;
+  ta.value=ta.value.slice(0,pos)+txt+ta.value.slice(pos);
+  ta.focus();ta.selectionStart=ta.selectionEnd=pos+txt.length;
+}
+</script>
+</body>
+</html>
